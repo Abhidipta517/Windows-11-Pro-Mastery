@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Check,
@@ -15,12 +15,25 @@ import {
 import {
   analyzePassword,
   generateStrongPassword,
+  getSafeExternalUrl,
 } from '../utils/securityAnalyzers';
 import { AFFILIATE_LINKS } from '../../linksConfig';
 
 export default function PasswordAnalyzerTool() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const inputEl = inputRef.current;
+    return () => {
+      if (inputEl) {
+        inputEl.value = '';
+      }
+      setPassword('');
+      setShowPassword(false);
+    };
+  }, []);
 
   // Generator controls
   const [genLength, setGenLength] = useState(18);
@@ -126,6 +139,7 @@ export default function PasswordAnalyzerTool() {
         <div className="mt-2 flex flex-col gap-3 sm:flex-row">
           <div className="relative flex-1">
             <input
+              ref={inputRef}
               id="password-analyzer-input"
               type={showPassword ? 'text' : 'password'}
               value={password}
@@ -135,6 +149,8 @@ export default function PasswordAnalyzerTool() {
               }}
               placeholder="Type a test password (e.g. Autumn-River-74!)"
               autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
               spellCheck={false}
               className="h-12 w-full rounded-lg border border-slate-700 bg-slate-950 pl-4 pr-24 font-mono text-sm text-slate-100 placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none focus:ring-2 focus:ring-cyan-400/30"
             />
@@ -409,15 +425,23 @@ export default function PasswordAnalyzerTool() {
                     </p>
                   </div>
                 </div>
-                <a
-                  href={AFFILIATE_LINKS.passwordManager}
-                  target="_blank"
-                  rel="noopener noreferrer sponsored"
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-cyan-500/40 bg-slate-950 px-3.5 py-2 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-slate-950 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
-                >
-                  <span>Try Free Password Manager</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
+                {(() => {
+                  const safeUrl = getSafeExternalUrl(AFFILIATE_LINKS.passwordManager);
+                  const isSafe = safeUrl !== '#';
+                  return (
+                    <a
+                      href={safeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-disabled={!isSafe || undefined}
+                      onClick={!isSafe ? (e) => e.preventDefault() : undefined}
+                      className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-cyan-500/40 bg-slate-950 px-3.5 py-2 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-slate-950 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                    >
+                      <span>Try Free Password Manager</span>
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  );
+                })()}
               </div>
             )}
         </div>

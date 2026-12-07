@@ -22,8 +22,13 @@ export default function Win11ChecklistTool() {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
+        const parsed: unknown = JSON.parse(saved);
+        if (Array.isArray(parsed)) {
+          const validIds = new Set(WIN11_CHECKLIST.map((item) => item.id));
+          return parsed.filter(
+            (item): item is string => typeof item === 'string' && validIds.has(item)
+          );
+        }
       }
     } catch {
       // Ignore storage errors

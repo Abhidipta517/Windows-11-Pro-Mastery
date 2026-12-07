@@ -1,5 +1,6 @@
 import { ArrowUpRight, Check } from 'lucide-react';
 import { RECOMMENDED_PRODUCTS } from '../data/catalog';
+import { getSafeExternalUrl } from '../utils/securityAnalyzers';
 
 export default function RecommendedStack() {
   return (
@@ -68,15 +69,23 @@ export default function RecommendedStack() {
                 <p className="font-mono text-xs text-slate-400">
                   {product.priceNote}
                 </p>
-                <a
-                  href={product.url}
-                  target="_blank"
-                  rel="noopener noreferrer sponsored"
-                  className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-sm font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-slate-950 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
-                >
-                  <span>{product.ctaLabel}</span>
-                  <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                </a>
+                {(() => {
+                  const safeUrl = getSafeExternalUrl(product.url);
+                  const isSafe = safeUrl !== '#';
+                  return (
+                    <a
+                      href={safeUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-disabled={!isSafe || undefined}
+                      onClick={!isSafe ? (e) => e.preventDefault() : undefined}
+                      className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-cyan-500/40 bg-cyan-500/10 px-4 py-2 text-sm font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-slate-950 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                    >
+                      <span>{product.ctaLabel}</span>
+                      <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                    </a>
+                  );
+                })()}
               </div>
             </article>
           ))}

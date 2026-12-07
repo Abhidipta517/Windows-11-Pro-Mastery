@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { ArrowUpRight, BookOpen, Check, X } from 'lucide-react';
 import type { ProGuideProduct } from '../data/catalog';
+import { getSafeExternalUrl } from '../utils/securityAnalyzers';
 
 interface GuidePreviewModalProps {
   guide: ProGuideProduct | null;
@@ -117,15 +118,23 @@ export default function GuidePreviewModal({
           >
             Close Preview
           </button>
-          <a
-            href={guide.paymentUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-cyan-500 px-6 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-400 transition-colors whitespace-nowrap"
-          >
-            <span>Buy Instant Download ({guide.priceInr})</span>
-            <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
-          </a>
+          {(() => {
+            const safePaymentUrl = getSafeExternalUrl(guide.paymentUrl);
+            const isSafe = safePaymentUrl !== '#';
+            return (
+              <a
+                href={safePaymentUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-disabled={!isSafe || undefined}
+                onClick={!isSafe ? (e) => e.preventDefault() : undefined}
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-cyan-500 px-6 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-400 transition-colors whitespace-nowrap"
+              >
+                <span>Buy Instant Download ({guide.priceInr})</span>
+                <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
+              </a>
+            );
+          })()}
         </div>
       </div>
     </div>

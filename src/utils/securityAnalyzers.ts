@@ -1,3 +1,35 @@
+export function getSafeExternalUrl(url: string): string {
+  if (typeof url !== 'string') return '#';
+  const trimmed = url.trim();
+  if (!trimmed || /[\u0000-\u001F\u007F]/.test(trimmed)) {
+    return '#';
+  }
+  if (!trimmed.startsWith('https://')) {
+    return '#';
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol !== 'https:' || !parsed.hostname) {
+      return '#';
+    }
+    return parsed.href;
+  } catch {
+    return '#';
+  }
+}
+
+export function getSafeMailtoUrl(email: string): string {
+  if (typeof email !== 'string') return '#';
+  const trimmed = email.trim();
+  if (!trimmed || /[\u0000-\u001F\u007F]/.test(trimmed)) {
+    return '#';
+  }
+  if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(trimmed)) {
+    return '#';
+  }
+  return `mailto:${trimmed}`;
+}
+
 export interface PasswordAnalysisResult {
   score: number; // 0 to 100
   strengthLabel: 'Very Weak' | 'Weak' | 'Fair' | 'Strong' | 'Very Strong';
@@ -379,7 +411,7 @@ export function analyzeUrl(rawInput: string): UrlAnalysisResult {
     };
   }
 
-  const hasExplicitScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(trimmed);
+  const hasExplicitScheme = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed);
   const candidate = hasExplicitScheme ? trimmed : `https://${trimmed}`;
 
   let parsed: URL;
@@ -395,6 +427,34 @@ export function analyzeUrl(rawInput: string): UrlAnalysisResult {
       anatomy: { protocol: '-', hostname: '-', rootDomain: '-', subdomainCount: 0, pathAndQuery: '-' },
       flags: [],
       recommendation: 'Avoid opening malformed links sent over SMS or messaging apps.',
+    };
+  }
+
+  if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+    const schemeLabel = parsed.protocol.replace(':', '').toUpperCase();
+    return {
+      valid: true,
+      normalizedUrl: parsed.href,
+      riskRating: 'High Phishing Risk',
+      riskScore: 100,
+      anatomy: {
+        protocol: schemeLabel || 'UNKNOWN',
+        hostname: parsed.hostname || '(none)',
+        rootDomain: parsed.hostname || '(none)',
+        subdomainCount: 0,
+        pathAndQuery: '(blocked non-web scheme)',
+      },
+      flags: [
+        {
+          id: 'dangerous-scheme',
+          severity: 'high',
+          title: `Unsafe non-web protocol ("${parsed.protocol}") detected`,
+          detail:
+            'Links starting with javascript:, data:, vbscript:, or file: are not standard web addresses and can execute scripts or decode hidden payloads if opened.',
+        },
+      ],
+      recommendation:
+        'Do NOT open or copy this string into a browser address bar. Only standard HTTPS web links should ever be trusted for login or payment pages.',
     };
   }
 

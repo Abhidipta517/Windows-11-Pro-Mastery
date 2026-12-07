@@ -10,7 +10,7 @@ import {
   ShieldCheck,
   Trash2,
 } from 'lucide-react';
-import { analyzeUrl } from '../utils/securityAnalyzers';
+import { analyzeUrl, getSafeExternalUrl } from '../utils/securityAnalyzers';
 import { AFFILIATE_LINKS } from '../../linksConfig';
 
 const SAMPLE_URLS = [
@@ -308,24 +308,38 @@ export default function PhishingCheckerTool() {
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2 shrink-0">
-                <a
-                  href={AFFILIATE_LINKS.vpnService}
-                  target="_blank"
-                  rel="noopener noreferrer sponsored"
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-cyan-500/40 bg-slate-950 px-3.5 py-2 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-slate-950 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
-                >
-                  <span>Protect with VPN</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
-                <a
-                  href={AFFILIATE_LINKS.cyberCourse}
-                  target="_blank"
-                  rel="noopener noreferrer sponsored"
-                  className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-slate-600 hover:text-cyan-300 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
-                >
-                  <span>Learn Phishing Defense</span>
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </a>
+                {(() => {
+                  const safeVpnUrl = getSafeExternalUrl(AFFILIATE_LINKS.vpnService);
+                  const isSafeVpn = safeVpnUrl !== '#';
+                  const safeCourseUrl = getSafeExternalUrl(AFFILIATE_LINKS.cyberCourse);
+                  const isSafeCourse = safeCourseUrl !== '#';
+                  return (
+                    <>
+                      <a
+                        href={safeVpnUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-disabled={!isSafeVpn || undefined}
+                        onClick={!isSafeVpn ? (e) => e.preventDefault() : undefined}
+                        className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-cyan-500/40 bg-slate-950 px-3.5 py-2 text-xs font-semibold text-cyan-300 hover:bg-cyan-500 hover:text-slate-950 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                      >
+                        <span>Protect with VPN</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                      <a
+                        href={safeCourseUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-disabled={!isSafeCourse || undefined}
+                        onClick={!isSafeCourse ? (e) => e.preventDefault() : undefined}
+                        className="inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-3.5 py-2 text-xs font-medium text-slate-200 hover:border-slate-600 hover:text-cyan-300 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+                      >
+                        <span>Learn Phishing Defense</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    </>
+                  );
+                })()}
               </div>
             </div>
           )}

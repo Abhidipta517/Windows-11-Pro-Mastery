@@ -1,4 +1,5 @@
 import { SITE_CONFIG } from '../../linksConfig';
+import { getSafeMailtoUrl } from '../utils/securityAnalyzers';
 import type { LegalDocType } from './LegalModals';
 
 interface FooterProps {
@@ -34,7 +35,9 @@ export default function Footer({ onOpenLegal }: FooterProps) {
             </span>
             <span aria-hidden="true">·</span>
             <a
-              href={`mailto:${SITE_CONFIG.contactEmail}`}
+              href={getSafeMailtoUrl(SITE_CONFIG.contactEmail)}
+              target="_blank"
+              rel="noopener noreferrer"
               className="hover:text-cyan-300 transition-colors"
             >
               {SITE_CONFIG.contactEmail}

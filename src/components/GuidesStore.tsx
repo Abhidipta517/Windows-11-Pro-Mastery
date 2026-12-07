@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { ArrowUpRight, BookOpen, Check, Eye } from 'lucide-react';
 import { PRO_GUIDES, type ProGuideProduct } from '../data/catalog';
+import { getSafeExternalUrl } from '../utils/securityAnalyzers';
 import GuidePreviewModal from './GuidePreviewModal';
 
 export default function GuidesStore() {
@@ -109,15 +110,23 @@ export default function GuidesStore() {
                     <Eye className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>Preview</span>
                   </button>
-                  <a
-                    href={guide.paymentUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex min-h-11 flex-[1.4] items-center justify-center gap-1.5 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-400 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
-                  >
-                    <span>Buy Instant Download</span>
-                    <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  </a>
+                  {(() => {
+                    const safePaymentUrl = getSafeExternalUrl(guide.paymentUrl);
+                    const isSafe = safePaymentUrl !== '#';
+                    return (
+                      <a
+                        href={safePaymentUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-disabled={!isSafe || undefined}
+                        onClick={!isSafe ? (e) => e.preventDefault() : undefined}
+                        className="inline-flex min-h-11 flex-[1.4] items-center justify-center gap-1.5 rounded-lg bg-cyan-500 px-4 py-2 text-sm font-semibold text-slate-950 hover:bg-cyan-400 transition-colors whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300"
+                      >
+                        <span>Buy Instant Download</span>
+                        <ArrowUpRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      </a>
+                    );
+                  })()}
                 </div>
               </article>
             );
